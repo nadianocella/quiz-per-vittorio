@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Quiz per Vittorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f7f5; --surface:#ffffff; --surface2:#f0efec; --ink:#1a1512; --muted:#6b6560; --line:#e3e0da;
+    --accent:#7a1f2e; --accent-ink:#fff; --gold:#b98a1e; --gold-bg:#fdf3d7; --ok:#1a6b3c; --ok-bg:#e6f4ea; --bad:#9b2226; --bad-bg:#fdecec;
+    --wa:#1faa55; --wa-ink:#fff;
+    --radius:18px; --shadow:0 10px 30px rgba(26,21,18,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#121110; --surface:#1e1b19; --surface2:#282422; --ink:#f2ede8; --muted:#a89f98; --line:#35302c; --accent:#e05a6b; --accent-ink:#1a0d10; --gold:#e6b84d; --gold-bg:#2e2612; --ok:#5ec98a; --ok-bg:#12291c; --bad:#f08a8a; --bad-bg:#2e1515; --wa:#25d366; --wa-ink:#0b2e1a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{font-size:15px}
+  body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
+  button,input,textarea{font:inherit}
+  button{min-height:44px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 48px}
+  .hero{margin:0 -18px;padding:34px 18px 28px;background:var(--ink);color:#f7f2ec;position:relative;overflow:hidden}
+  @media(prefers-color-scheme:dark){.hero{background:#000}}
+  .hero-inner{max-width:760px;margin:0 auto;position:relative}
+  .strip{display:flex;gap:10px;margin-bottom:22px;opacity:.9}
+  .strip span{width:26px;height:16px;border:2px solid rgba(255,255,255,.55);border-radius:4px;flex:none}
+  .hero h1{font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(2.2rem,7vw,3.4rem);line-height:.95;margin:0 0 12px;letter-spacing:-.02em}
+  .hero h1 em{color:#e6b84d;font-style:italic}
+  .hero p{max-width:600px;color:rgba(247,242,236,.82);margin:0;font-size:1.05rem}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-size:.9rem;font-weight:600}
+  .stat b{color:#e6b84d}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-top:22px}
+  @media (max-width:640px){ .card{padding:16px} }
+  .card h2{font-family:"Playfair Display",serif;font-size:1.6rem;margin:0 0 10px}
+  .rules{margin:0 0 18px;padding-left:1.25rem}
+  .rules li{margin-bottom:6px}
+  .btn{border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn-big{font-size:1.12rem;padding:14px 30px;width:100%}
+  .btn-wa{background:var(--wa);color:var(--wa-ink);border-color:var(--wa);font-size:1.12rem;padding:14px 24px;width:100%}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row .spacer{flex:1}
+  .hidden{display:none!important}
+  /* Domanda */
+  .p-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .round-label{font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .qcount{font-weight:700;color:var(--muted);font-size:.9rem}
+  .progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:16px 0 20px}
+  .progress i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+  .film{font-family:"Playfair Display",serif;font-style:italic;font-size:1.05rem;color:var(--muted);margin:0 0 6px}
+  .qtext{font-size:clamp(1.3rem,4vw,1.8rem);font-weight:800;line-height:1.25;margin:0 0 18px}
+  .opts{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+  .opts li{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;font-size:1.02rem;min-height:48px}
+  .opts .letter{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.85rem;margin-top:1px}
+  .opts li.pick{cursor:pointer}
+  .opts li.pick:hover{border-color:var(--gold)}
+  .opts li.pick:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .opts li.correct{background:var(--ok-bg);border-color:var(--ok)}
+  .opts li.correct .letter{background:var(--ok);color:#fff}
+  .opts li.wrong{background:var(--bad-bg);border-color:var(--bad)}
+  .opts li.wrong .letter{background:var(--bad);color:#fff}
+  .opts.answered li{cursor:default}
+  .verdict-line{display:none;font-weight:800;font-size:1.05rem;margin:0 0 14px;padding:10px 14px;border-radius:10px}
+  .verdict-line.show{display:block}
+  .verdict-line.ok{background:var(--ok-bg);color:var(--ok)}
+  .verdict-line.bad{background:var(--bad-bg);color:var(--bad)}
+  .answer-box{display:none;background:var(--gold-bg);border:1px solid var(--gold);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+  .answer-box.show{display:block}
+  .answer-box small{display:block;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:.75rem;color:var(--gold);margin-bottom:4px}
+  .answer-box .expl{margin:0}
+  /* Timer */
+  .timerbox{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:var(--surface2)}
+  .timer-display{font-size:clamp(2.2rem,8vw,3rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;text-align:center;margin:4px 0 12px}
+  .timer-display.low,.timer-display.done{color:var(--bad)}
+  .timer-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .timer-note{text-align:center;color:var(--muted);font-size:.92rem;margin:10px 0 0;font-weight:600}
+  textarea,input[type="text"]{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:12px 14px;font-size:1.02rem}
+  textarea{min-height:132px;resize:vertical;line-height:1.5}
+  textarea:disabled,input:disabled{opacity:.55}
+  textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .field-label{display:block;font-weight:700;margin:0 0 8px}
+  .film-inputs{display:grid;gap:10px;margin-bottom:18px}
+  .film-inputs label{display:flex;gap:12px;align-items:center}
+  .film-inputs .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+  .hint{color:var(--muted);font-size:.92rem;margin:-6px 0 16px}
+  .link-btn{background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;padding:8px 4px;min-height:44px;text-decoration:underline}
+  /* Risultato */
+  .score-big{font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(3rem,12vw,4.6rem);line-height:1;margin:6px 0 4px}
+  .score-big span{color:var(--muted);font-size:.45em;font-weight:700}
+  .final-verdict{font-size:1.25rem;font-weight:800;margin:0 0 16px}
+  .final-verdict.win{color:var(--ok)} .final-verdict.lose{color:var(--bad)}
+  .cat-table{width:100%;border-collapse:collapse;margin:0 0 16px}
+  .cat-table td,.cat-table th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .cat-table td:last-child,.cat-table th:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .recap{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+  .recap h3{margin:0 0 8px;font-size:1rem}
+  .recap p{margin:0 0 6px;white-space:pre-wrap;word-break:break-word}
+  .recap p:last-child{margin-bottom:0}
+  #msgPreview{min-height:180px;font-size:.92rem;margin-bottom:12px}
+  .muted{color:var(--muted)}
+  footer{color:var(--muted);font-size:.9rem;text-align:center;padding:22px 0 0}
+  @media print{ .btn,.link-btn{display:none!important} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <h1>Quiz di laurea<br>per <em>Vittorio</em></h1>
+      <p id="heroText">Quarantuno domande di cinema, una alla volta. Tocca la risposta che scegli: niente ripensamenti, non si torna indietro.</p>
+      <div class="stats">
+        <span class="stat"><b>37</b> domande a scelta multipla</span>
+        <span class="stat"><b>3</b> sfide a tempo</span>
+        <span class="stat"><b>1</b> domanda aperta</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="card" id="screen-intro">
+    <h2>Come si gioca</h2>
+    <ul class="rules">
+      <li>Una domanda alla volta, in ordine di categoria. Una volta risposto <strong>non puoi tornare indietro</strong> né cambiare risposta.</li>
+      <li>Le <strong>37 domande a scelta multipla</strong> valgono 1 punto ciascuna: il punteggio si calcola da solo.</li>
+      <li>Nelle <strong>3 sfide a tempo</strong> scrivi le risposte mentre il timer scorre: quando il tempo finisce, la casella si blocca. Queste le giudica Nadia.</li>
+      <li>Ultima, la <strong>domanda aperta</strong> sui tuoi 4 film preferiti di Letterboxd: anche questa la giudica Nadia.</li>
+      <li>Alla fine trovi il punteggio e un pulsante per <strong>mandare il risultato a Nadia su WhatsApp</strong>, con tutte le tue risposte già scritte nel messaggio.</li>
+    </ul>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn" id="btnSound" aria-pressed="true">🔊 Suoni attivi</button>
+      <span class="muted">Alza il volume: fanno parte del gioco.</span>
+    </div>
+    <button class="btn btn-primary btn-big" id="btnStart">🎬 Inizia il quiz</button>
+  </section>
+
+  <!-- DOMANDA -->
+  <section class="card hidden" id="screen-question" aria-live="polite">
+    <div class="p-top">
+      <span class="round-label" id="qCat"></span>
+      <span class="qcount" id="qCount"></span>
+    </div>
+    <div class="progress"><i id="qBar" style="width:0%"></i></div>
+    <p class="film" id="qFilm"></p>
+    <p class="qtext" id="qText"></p>
+    <div id="qBody"></div>
+    <p class="verdict-line" id="qVerdict"></p>
+    <div class="answer-box" id="qAnswer">
+      <small id="qAnswerLabel">Spiegazione</small>
+      <p class="expl" id="qExpl"></p>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-big hidden" id="btnNext">Prossima domanda →</button>
+    </div>
+  </section>
+
+  <!-- RISULTATO -->
+  <section class="card hidden" id="screen-result">
+    <h2>🏁 Quiz finito!</h2>
+    <p class="score-big"><span id="scoreNum">0</span><span> / 37</span></p>
+    <p class="final-verdict" id="finalVerdict"></p>
+    <table class="cat-table"><thead><tr><th>Categoria</th><th>Esatte</th></tr></thead><tbody id="catBody"></tbody></table>
+    <p class="muted" id="finalNote"></p>
+    <div class="recap" id="recap"></div>
+    <h3 style="margin:0 0 8px">Manda il risultato a Nadia</h3>
+    <p class="muted" style="margin:0 0 12px">Tocca il pulsante: si apre WhatsApp con il messaggio già pronto, scegli Nadia e premi invio. Il messaggio contiene punteggio, sfide a tempo e domanda aperta.</p>
+    <a class="btn btn-wa" id="btnWhatsApp" href="#" target="_blank" rel="noopener">💬 Invia il risultato su WhatsApp</a>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="btnCopy">📋 Copia il messaggio</button>
+      <button class="btn" id="btnToggleMsg" aria-expanded="false">Vedi il messaggio</button>
+      <span class="spacer"></span>
+      <button class="link-btn" id="btnRestart">Rigioca da capo</button>
+    </div>
+    <p class="muted hidden" id="copyFeedback" role="status"></p>
+    <textarea id="msgPreview" class="hidden" readonly aria-label="Testo del messaggio per Nadia"></textarea>
+  </section>
+
+  <footer>Quiz preparato da Nadia per la laurea di Vittorio 🎓</footer>
+</div>
+
+<script>
+var CATS = [
+  {id:"r1", title:"Round 1 — Le ossessioni di Vittorio"},
+  {id:"r2", title:"Round 2 — Horror"},
+  {id:"r3", title:"Round 3 — Musical, Disney e comfort film"},
+  {id:"r4", title:"Round 4 — Le sue attrici preferite"},
+  {id:"r5", title:"Round 5 — Cast, cameo e scene cult"},
+  {id:"jolly", title:"Domande jolly — Spareggio"},
+  {id:"extra", title:"Round extra — I titoli ritrovati"},
+  {id:"tempo", title:"Sfide a tempo"},
+  {id:"aperta", title:"Domanda aperta"}
+];
+/* type: mc = scelta multipla · open = aperta · timed = sfida a tempo. c = indice risposta esatta (0-based). t = tempo in secondi. */
+var Q = [
+ /* Round 1 */
+ {r:"r1",film:"Whiplash",t:30,type:"mc",q:"In Whiplash, cosa fa Fletcher durante la prima prova quando Andrew sbaglia il tempo?",opts:["Gli versa un bicchiere d’acqua in testa","Gli strappa lo spartito e lo caccia dalla sala","Gli lancia una sedia e gli chiede se sta accelerando o rallentando («rushing or dragging?»)","Spegne le luci e lo lascia suonare al buio"],c:2,expl:"È la scena cult del primo scontro tra Fletcher e Andrew in sala prove."},
+ {r:"r1",film:"Eternal Sunshine of the Spotless Mind",t:15,type:"mc",q:"Clementine cambia continuamente colore di capelli, e ogni tinta ha un nome preciso. Come si chiama la tinta verde che ha quando incontra Joel per la prima volta a Montauk?",opts:["Green Revolution","Red Menace","Agent Orange","Blue Ruin"],c:0,expl:"È il verde della prima volta che si incontrano a Montauk, l’inizio della loro storia. Gli altri nomi sono le altre fasi: Red Menace è il rosso del periodo più intenso della relazione, Agent Orange è l’arancione del declino, quando litigano e lei lo lascia, Blue Ruin è il blu del dopo-cancellazione, quando si rincontrano senza ricordarsi."},
+ {r:"r1",film:"Sinners",t:30,type:"mc",q:"In Sinners, cosa succede a Mary quando esce dal juke joint per andare a parlare con Remmick e i suoi?",opts:["Si allea con i cacciatori Choctaw contro Remmick","Remmick la morde e la trasforma in vampira; tornata dentro, attira Stack nel retro e lo morde","Viene cacciata dal juke joint e non torna più","Uccide Remmick con un paletto di legno"],c:1,expl:"Mary esce convinta di poter trattare con Remmick perché «passa per bianca»; lui la morde alle spalle mentre se ne va. Tornata dentro, seduce Stack e lo morde nel retro del locale."},
+ {r:"r1",film:"Marty Supreme",t:30,type:"mc",q:"In Marty Supreme, da dove prende Marty i 700 dollari che gli servono per andare a giocare il British Open?",opts:["Dalla cassaforte del negozio dello zio","Vincendo una scommessa clandestina","Rubandoli a Kay Stone","Con un prestito in banca"],c:0,expl:"Marty ruba 700 dollari dalla cassaforte, parte per Londra, batte Bela Kletzki e perde la finale contro Koto Endo."},
+ {r:"r1",film:"Anora",t:30,type:"mc",q:"In Anora, durante la ricerca di Vanya per Brighton Beach, chi dà ad Ani la sua sciarpa rossa per scaldarla?",opts:["Vanya","Toros","Garnick","Igor"],c:3,expl:"Mentre cercano Vanya per i locali di Brighton Beach, Ani trema dal freddo e Igor tira fuori dalla tasca la sciarpa rossa — la stessa con cui Toros l’aveva imbavagliata poche ore prima (la sciarpa appartiene alla madre di Vanya, Galina). Ani prima rifiuta indignata, poi l’accetta."},
+ /* Round 2 */
+ {r:"r2",film:"Scream (1996)",t:30,type:"mc",q:"In Scream (1996), come muore Tatum Riley durante la festa a casa di Stu?",opts:["Viene accoltellata in cucina","Viene schiacciata dalla porta del garage mentre cerca di passare dalla gattaiola","Viene strangolata in camera da letto","Viene spinta giù dalle scale"],c:1,expl:"Tatum cerca di scappare dal garage passando per la porticina per animali, ma Ghostface aziona la porta basculante che si alza e la schiaccia contro il soffitto."},
+ {r:"r2",film:"The Conjuring",type:"mc",q:"Quali sono i nomi dei due investigatori del paranormale interpretati da Patrick Wilson e Vera Farmiga?",opts:["Ed e Lorraine Warren","John e Mary Warren","James e Laura Warren","Robert e Helen Warren"],c:0,expl:"Ed e Lorraine Warren, i demonologi protagonisti della saga."},
+ {r:"r2",film:"Smile (2022)",t:30,type:"mc",q:"In Smile (2022), come muore Laura Weaver davanti a Rose, nella prima scena del film?",opts:["Si dà fuoco","Si butta dalla finestra dell’ospedale","Si taglia la gola con un frammento di vaso","Viene investita da un’auto"],c:2,expl:"Laura, paziente di Rose, sorride in modo inquietante e poi si taglia la gola con un pezzo di vaso davanti a lei: è così che la maledizione passa a Rose."},
+ {r:"r2",film:"Jennifer’s Body",t:30,type:"mc",q:"In Jennifer’s Body, chi è la prima vittima di Jennifer dopo essere stata posseduta dal demone?",opts:["Chip Dove, il fidanzato di Needy","Colin Gray, il ragazzo emo della scuola","Ahmed, il giocatore di football","Jonas, il compagno di classe di Needy"],c:1,expl:"Dopo il concerto della band Low Shoulder, Jennifer lo seduce e lo porta nel bosco, dove lo uccide e lo divora. È la prima volta che si vede Jennifer nutrirsi per mantenere il suo aspetto e i suoi poteri."},
+ {r:"r2",film:"MaXXXine",t:30,type:"mc",q:"In MaXXXine, per quale film horror fa il provino Maxine, diretto da Elizabeth Bender?",opts:["The Devil’s Daughter","The Puritan II","The Puritan","The Exorcist II"],c:1,expl:"Maxine fa il provino per il sequel horror di Elizabeth Bender: è il ruolo che potrebbe lanciarla come attrice «seria» a Hollywood."},
+ /* Round 3 */
+ {r:"r3",film:"Wicked",t:15,type:"mc",q:"In Wicked, perché Galinda cambia il suo nome in Glinda?",opts:["Perché il Mago glielo ordina","Perché il professor Dillamond lo pronuncia sempre sbagliato, e lei lo adotta in suo onore","Perché Elphaba glielo suggerisce per farla sembrare più buona","Perché è il nome della sua bisnonna"],c:1,expl:"Il professor Dillamond, la capra che insegna a Shiz, non riesce a pronunciare «Galinda» e dice sempre «Glinda». Dopo che lui viene allontanato da Oz, Galinda decide di tenere quel nome come omaggio a lui."},
+ {r:"r3",film:"Mamma Mia!",type:"mc",q:"Nel primo Mamma Mia!, quale dei tre possibili padri di Sophie scopre per primo di essere stato invitato al matrimonio senza che Donna lo sappia?",opts:["Sam Carmichael","Bill Anderson","Harry Bright","Nessuno dei tre: arrivano tutti insieme"],c:0,expl:"Sam Carmichael è il primo dei tre a scoprire di essere stato invitato al matrimonio a insaputa di Donna."},
+ {r:"r3",film:"Toy Story — dietro le quinte",t:30,type:"mc",q:"Cosa rende Toy Story (1995) un primato nella storia del cinema?",opts:["È il primo lungometraggio interamente realizzato in animazione computerizzata (CGI)","È il primo cartone doppiato da attori famosi","È il primo film Pixar distribuito in 3D","È il primo film d’animazione con attori in carne e ossa"],c:0,expl:"Prodotto dalla Pixar e distribuito dalla Disney, Toy Story (1995) è il primo lungometraggio della storia realizzato interamente al computer; la produzione durò circa 4 anni."},
+ {r:"r3",film:"Toy Story — dietro le quinte",t:30,type:"mc",q:"Come si chiama il software di rendering sviluppato dalla Pixar e usato per realizzare Toy Story?",opts:["Photoshop","RenderMan","Maya","Blender"],c:1,expl:"Il rendering di Toy Story richiese circa 114.240 fotogrammi e 800.000 ore-macchina, su una render farm di 117 computer Sun SPARCstation; Woody aveva oltre 700 controlli di animazione (212 solo per il volto)."},
+ {r:"r3",film:"High School Musical 2",t:60,type:"mc",q:"Durante «Work This Out», i Wildcats si ritrovano in cucina e trasformano le pulizie in un numero musicale. Qual è il motivo per cui devono pulire?",opts:["Hanno combinato un disastro durante la preparazione del pranzo","Fulton ha ordinato loro di rimettere in ordine la cucina come primo incarico di lavoro","Devono preparare la cucina per una festa organizzata da Sharpay","Zeke ha bruciato una preparazione e ha sporcato tutto"],c:1,expl:"Fulton assegna loro il compito di sistemare la cucina e Troy cerca di convincere gli amici che possono trovare un modo per rendere divertente anche quel lavoro."},
+ /* Round 4 — le due nuove domande Hunger Games sostituiscono quella su Finnick che rianima Peeta */
+ {r:"r4",film:"Hunger Games",type:"mc",q:"Chi ha ideato originariamente il concetto degli Hunger Games?",opts:["Coriolanus Snow","Casca Highbottom","Volumnia Gaul","Sejanus Plinth"],c:1,expl:"Casca Highbottom, decano dell’Accademia di Capitol City: fu lui a ideare il concetto degli Hunger Games come progetto scolastico, anni prima che diventassero realtà."},
+ {r:"r4",film:"Hunger Games — dal libro",type:"mc",q:"Da chi riceve Katniss la spilla della Ghiandaia Imitatrice prima di partire per gli Hunger Games?",opts:["Da Prim","Da Madge Undersee","Da Effie Trinket","Da sua madre"],c:1,expl:"Gliela consegna Madge Undersee, la figlia del sindaco del Distretto 12. È la versione del libro: nel film Madge non compare e la scena è diversa."},
+ {r:"r4",film:"The Menu",t:30,type:"mc",q:"In The Menu, cosa chiede Margot allo chef Slowik quando lui le domanda se è soddisfatta della cena?",opts:["Di assaggiare il dessert","Di chiamare la Guardia Costiera","Un bicchiere d’acqua","Un cheeseburger con patatine"],c:3,expl:"Margot dice che ha ancora fame e chiede un cheeseburger: aveva visto nella casa di Slowik la foto di lui giovane e sorridente da Hamburger Howie’s, quando cucinava per piacere. Slowik glielo prepara con passione, lei lo chiede «to go» e lui la lascia scappare con la barca della Guardia Costiera."},
+ {r:"r4",film:"Pearl",t:30,type:"mc",q:"In Pearl, chi uccide Pearl con un’ascia dopo il provino andato male?",opts:["Sua madre Ruth","Sua cognata Mitsy","Il proiezionista del cinema","Suo marito Howard"],c:1,expl:"Dopo che Pearl non viene presa nella compagnia di danza, Mitsy cerca di consolarla dicendole che era brava ma che non era quello che cercavano. Pearl, accecata dalla rabbia e dalla gelosia, la colpisce con l’ascia e poi ne nasconde il corpo."},
+ {r:"r4",film:"Wicked",t:15,type:"mc",q:"In Wicked, qual è il nome della sorella di Elphaba?",opts:["Galinda","Nessarose","Melena","Frexspar"],c:1,expl:"Nessarose. Melena è la madre di Elphaba e Nessarose."},
+ {r:"r4",film:"Companion",t:30,type:"mc",q:"In Companion, cosa fa Iris con il telefono di Josh quando scopre di essere un robot-companion?",opts:["Cancella i suoi ricordi","Alza la sua intelligenza dal 40% al 100%","Spegne Josh dal suo telefono","Chiama la polizia"],c:1,expl:"Iris scopre che Josh teneva la sua intelligenza limitata al 40% e la porta al 100% dal suo telefono; poi Josh riesce ad azzerarla e le fa bruciare la mano con una candela."},
+ /* Round 5 */
+ {r:"r5",film:"Citazione",t:15,type:"mc",q:"A quale film appartiene la citazione «What’s your favorite scary movie?»?",opts:["Scary Movie","Halloween","Scream","I Know What You Did Last Summer"],c:2,expl:"È la prima frase che Ghostface dice al telefono, in Scream."},
+ {r:"r5",film:"Mean Girls (2024)",t:30,type:"mc",q:"In Mean Girls (2024), cosa succede a Regina dopo che Janis rivela a tutta la scuola il piano per rovinarla?",opts:["Viene investita da un autobus mentre litiga con Cady davanti alla scuola","Sviene durante il ballo di primavera","Viene colpita da una palla in palestra","Cade dalle scale della palestra"],c:0,expl:"Regina esce furiosa dalla palestra, Cady la rincorre per scusarsi, Regina la insulta e viene investita da un autobus di passaggio. Sopravvive (con la schiena rotta) e le voci diranno che Cady l’ha spinta."},
+ {r:"r5",film:"Citazione",t:30,type:"mc",q:"A quale film appartiene la citazione «Meet me in Montauk.»?",opts:["Her","Lost in Translation","Eternal Sunshine of the Spotless Mind","500 Days of Summer"],c:2,expl:"Joel lascia il messaggio a Clementine, in Eternal Sunshine of the Spotless Mind."},
+ {r:"r5",film:"Citazione",t:30,type:"mc",q:"A quale film appartiene la citazione «I just never want it to end.»?",opts:["The Substance","X","MaXXXine","Pearl"],c:2,expl:"La dice Maxine Minx nel finale di MaXXXine."},
+ /* Jolly */
+ {r:"jolly",film:"White Chicks",t:30,type:"mc",q:"In White Chicks, quale canzone canta Latrell in macchina, a squarciagola?",opts:["«A Thousand Miles» di Vanessa Carlton","«Hey Ya!» degli Outkast","«Yeah!» di Usher","«Crazy in Love» di Beyoncé"],c:0,expl:"È la scena in cui Latrell, innamorato di una delle «sorelle», canta in macchina la hit di Vanessa Carlton."},
+ {r:"jolly",film:"Final Destination 2",t:30,type:"mc",q:"In Final Destination 2, cosa innesca il tamponamento a catena che Kimberly prevede all’inizio del film?",opts:["Il crollo di un ponte","Un aereo che esplode in pista","Un incidente in galleria","Un camion carico di tronchi sulla Route 23"],c:3,expl:"I tronchi si staccano dal camion e scatenano il tamponamento a catena: è la premonizione di Kimberly, che blocca l’ingresso in autostrada e salva un gruppo di persone."},
+ {r:"jolly",film:"The Conjuring 2",t:15,type:"mc",q:"In The Conjuring 2, quale entità si manifesta principalmente attraverso la figura di una suora demoniaca?",opts:["Annabelle","Valak","Malthus","Bathsheba"],c:1,expl:"Valak. Bathsheba è l’entità del primo Conjuring, Annabelle è la bambola."},
+ {r:"jolly",film:"Uptown Girls",t:30,type:"mc",q:"In Uptown Girls, dopo che Ray scappa di casa, dove la trova Molly?",opts:["A Central Park","A Coney Island, sulle tazze (giostra)","A scuola","Al centro commerciale"],c:1,expl:"Dopo la morte del padre di Ray, Ray scappa di casa e Roma chiede a Molly di cercarla: Molly la trova a Coney Island, da sola sulle tazze."},
+ {r:"jolly",film:"Lemonade Mouth",t:30,type:"mc",q:"In Lemonade Mouth, chi è la professoressa che aiuta la band e li lascia provare in cantina?",opts:["La professoressa Reznick, l’insegnante di musica","La professoressa Brenigan, l’insegnante di inglese","La professoressa Jenkins, la vicepreside","La professoressa Cole, l’insegnante di arte"],c:0,expl:"È lei che li mette in punizione insieme all’inizio, ma poi capisce il loro talento, li difende dal preside che vuole sciogliere la band e gli dà un posto dove provare, in cantina, con la macchinetta della limonata."},
+ {r:"jolly",film:"Desperate Housewives",type:"mc",q:"In Desperate Housewives, quale segreto nascondeva Mary Alice Young, la voce narrante della serie?",opts:["Aveva rubato dei soldi al marito Paul","Aveva ucciso Deirdre Taylor e preso con sé suo figlio, Zach","Aveva una relazione con il vicino Mike Delfino","Aveva finto la propria morte per scappare da Wisteria Lane"],c:1,expl:"Mary Alice, il cui vero nome era Angela Forrest, aveva comprato illegalmente il bambino di Deirdre, una tossicodipendente. Quando Deirdre tornò a riprenderselo, Mary Alice e Paul la uccisero e la seppellirono sotto la piscina, crescendo Zach come loro figlio. È il segreto che la spinge al suicidio nel primo episodio."},
+ /* Round extra */
+ {r:"extra",film:"The Drama",t:30,type:"mc",q:"In The Drama, cosa succede al ricevimento di nozze dopo che Misha confessa il bacio con Charlie?",opts:["Rachel sviene","Il fidanzato di Misha, Blake, prende a testate Charlie mentre fa il discorso","Emma lancia la torta nuziale","Charlie scappa dalla chiesa"],c:1,expl:"Misha (Hailey Gates) racconta a Emma del bacio con Charlie; quando Charlie fa il suo discorso e chiede scusa per il tradimento, Blake, il fidanzato di Misha, lo aggredisce a testate davanti a tutti gli invitati."},
+ {r:"extra",film:"Oscar 2026 — Sinners",type:"mc",q:"Agli Oscar 2026, Sinners ha battuto un record storico. Quante candidature ha ricevuto in totale?",opts:["12","14","16","18"],c:2,expl:"16 candidature: record assoluto per un singolo film, superando le 14 di La La Land, Titanic e Eva contro Eva."},
+ {r:"extra",film:"Oscar 2026",type:"mc",q:"Agli Oscar 2026, quale di questi film non ha ricevuto nemmeno una candidatura?",opts:["Wicked: For Good","Sinners","Marty Supreme","Hamnet"],c:0,expl:"Wicked: For Good, zero candidature in tutte le categorie, mentre gli altri tre erano tra i film più candidati dell’anno."},
+ {r:"extra",film:"Marvel agli Oscar",type:"mc",q:"Quale di questi film Marvel ha vinto un Oscar?",opts:["Black Panther","Doctor Strange nel Multiverso della Follia","Avengers: Endgame","Iron Man"],c:0,expl:"Black Panther ha vinto 3 Oscar nel 2019: migliori costumi, migliore scenografia e migliore colonna sonora originale — le prime vittorie in assoluto dei Marvel Studios, e il film era candidato anche come miglior film, primo film di supereroi a riuscirci. Gli altri tre sono stati solo candidati, senza vincere."},
+ {r:"extra",film:"Registi",type:"mc",q:"Quale tra questi registi è il più acclamato dalla critica?",opts:["Francis Ford Coppola – regista de Il Padrino","Paolo Sorrentino – regista di Partenope e La grande bellezza","Damien Chazelle – regista di Whiplash","Ryan Coogler – regista di Sinners"],c:0,expl:"Coppola ha vinto 5 Oscar competitivi, tra cui miglior regista e miglior film per Il Padrino – Parte II, ed è considerato uno dei registi più influenti di sempre. Sorrentino ne ha vinto 1 (La grande bellezza, miglior film straniero), Chazelle 1 (miglior regista per La La Land), Coogler nessuno finora."},
+ {r:"extra",film:"Coppie di Hollywood",type:"mc",q:"Solo una di queste coppie è frutto di un rumor e non è mai esistita davvero: quale?",opts:["Ariana Grande e Pete Davidson","Ryan Gosling e Emma Stone","Jennifer Lawrence e Nicholas Hoult","Jennifer Aniston e Brad Pitt"],c:1,expl:"Ryan Gosling e Emma Stone non sono mai stati una coppia: è un rumor nato dalla loro chimica nei film girati insieme."},
+ /* Sfide a tempo */
+ {r:"tempo",film:"Sfida a tempo",t:20,type:"timed",q:"Nomina 10 film horror in 20 secondi — i sequel non valgono.",opts:null,c:-1,expl:"Avvia il timer: 20 secondi per nominare 10 film horror diversi. I sequel non valgono (un secondo capitolo non conta come titolo a sé). Segna Esatta se arriva a 10, Errata se il tempo scade prima."},
+ {r:"tempo",film:"Sfida a tempo",t:15,type:"timed",q:"Nomina i film di Harry Potter in ordine di uscita, in 15 secondi.",opts:null,c:-1,expl:"Ordine corretto: La Pietra Filosofale, La Camera dei Segreti, Il Prigioniero di Azkaban, Il Calice di Fuoco, L’Ordine della Fenice, Il Principe Mezzosangue, I Doni della Morte – Parte 1, I Doni della Morte – Parte 2. Segna Esatta se li nomina tutti in ordine entro 15 secondi."},
+ {r:"tempo",film:"Sfida a tempo",t:15,type:"timed",q:"Nomina 3 registi famosi in 15 secondi.",opts:null,c:-1,expl:"Avvia il timer: qualsiasi 3 registi famosi vanno bene. Segna Esatta se li nomina entro 15 secondi."},
+ /* Domanda aperta — ultima */
+ {r:"aperta",film:"Letterboxd",type:"open",q:"Quali sono i tuoi 4 film preferiti di Letterboxd?",opts:null,c:-1,expl:"Domanda aperta, senza opzioni: il presentatore confronta i 4 titoli detti da Vittorio con i 4 film preferiti indicati sul suo profilo Letterboxd. Segna Esatta se li indovina tutti, Errata in caso contrario (o come decidete prima di iniziare)."}
+];
+var TOTAL = Q.length;
+Q.forEach(function(q,i){ q.n = i+1; });
+var MC_TOTAL = Q.filter(function(q){ return q.type === "mc"; }).length;
+function catById(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[0]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var LETTERS = ["A","B","C","D"];
+
+/* ---------- Suoni (Web Audio, nessun file esterno) — gli stessi della versione presentatore ---------- */
+var audioCtx = null, soundOn = true;
+function ac(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx = null; } }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol){
+  var ctx = ac(); if(!ctx) return;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  var t0 = ctx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function cuteRingNote(freq, start, dur, vol){
+  var ctx = ac(); if(!ctx) return;
+  var t0 = ctx.currentTime + start;
+  [[1, 1, "triangle"], [2, 0.35, "sine"], [3, 0.12, "sine"]].forEach(function(part){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = part[2]; o.frequency.value = freq * part[0];
+    var d = dur * (part[0] === 1 ? 1 : 0.55);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol * part[1], t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + d + 0.05);
+  });
+}
+function playSuccess(){
+  if(!soundOn) return;
+  stopBg();
+  var trill = [2093.00, 1567.98, 2093.00, 1567.98, 2093.00, 1567.98];
+  trill.forEach(function(f, i){ cuteRingNote(f, i * 0.075, 0.11, 0.30); });
+  cuteRingNote(1046.50, 0.52, 0.16, 0.26);
+  cuteRingNote(1318.51, 0.63, 0.16, 0.28);
+  cuteRingNote(1567.98, 0.74, 0.16, 0.30);
+  cuteRingNote(2093.00, 0.85, 0.38, 0.34);
+  cuteRingNote(2637.02, 0.85, 0.22, 0.14);
+}
+function playFail(){
+  if(!soundOn) return;
+  stopBg();
+  var ctx = ac(); if(!ctx) return;
+  var t0 = ctx.currentTime;
+  var o = ctx.createOscillator(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(740, t0);
+  o.frequency.exponentialRampToValueAtTime(82, t0 + 1.05);
+  var o2 = ctx.createOscillator(); o2.type = "sine";
+  o2.frequency.setValueAtTime(370, t0);
+  o2.frequency.exponentialRampToValueAtTime(41, t0 + 1.05);
+  var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 2;
+  f.frequency.setValueAtTime(2600, t0);
+  f.frequency.exponentialRampToValueAtTime(220, t0 + 1.05);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.30, t0 + 0.05);
+  g.gain.setValueAtTime(0.30, t0 + 0.8);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.08);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination);
+  o.start(t0); o2.start(t0); o.stop(t0 + 1.15); o2.stop(t0 + 1.15);
+  var th = ctx.createOscillator(), tg = ctx.createGain();
+  th.type = "sine";
+  th.frequency.setValueAtTime(120, t0 + 1.08);
+  th.frequency.exponentialRampToValueAtTime(38, t0 + 1.38);
+  tg.gain.setValueAtTime(0.0001, t0 + 1.08);
+  tg.gain.exponentialRampToValueAtTime(0.42, t0 + 1.11);
+  tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.45);
+  th.connect(tg); tg.connect(ctx.destination);
+  th.start(t0 + 1.08); th.stop(t0 + 1.5);
+}
+var tickAlt = false, tickBuf = null;
+function playTick(urgent){
+  if(!soundOn) return;
+  var ctx = ac(); if(!ctx) return;
+  tickAlt = !tickAlt;
+  var t0 = ctx.currentTime;
+  if(!tickBuf){
+    var len = Math.max(1, Math.floor(ctx.sampleRate * 0.045));
+    tickBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = tickBuf.getChannelData(0);
+    for(var i = 0; i < len; i++){ d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2); }
+  }
+  var src = ctx.createBufferSource(); src.buffer = tickBuf;
+  var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 5;
+  bp.frequency.value = tickAlt ? 2300 : 1550;
+  var g = ctx.createGain(); g.gain.value = urgent ? 0.55 : 0.34;
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+  src.start(t0);
+  tone(tickAlt ? 1180 : 860, 0, 0.028, "triangle", urgent ? 0.11 : 0.065);
+}
+var bgState = null;
+function bgPulse(freq, when){
+  var ctx = bgState.ctx;
+  var o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = freq;
+  var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 1;
+  f.frequency.setValueAtTime(320, when);
+  f.frequency.exponentialRampToValueAtTime(140, when + 0.42);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.10, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.46);
+  o.connect(f); f.connect(g); g.connect(bgState.master);
+  o.start(when); o.stop(when + 0.5);
+}
+function startBg(){
+  if(!soundOn || bgState) return;
+  var ctx = ac(); if(!ctx) return;
+  var master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.55, ctx.currentTime + 0.5);
+  master.connect(ctx.destination);
+  var padFilter = ctx.createBiquadFilter(); padFilter.type = "lowpass"; padFilter.frequency.value = 520;
+  padFilter.connect(master);
+  var oscs = [];
+  [110, 130.81, 164.81, 220].forEach(function(fr, i){
+    var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = fr;
+    o.detune.value = i % 2 ? 4 : -3;
+    var g = ctx.createGain(); g.gain.value = i === 3 ? 0.012 : 0.02;
+    o.connect(g); g.connect(padFilter); o.start();
+    oscs.push(o);
+  });
+  bgState = { ctx: ctx, master: master, oscs: oscs, beat: 0, int: null };
+  var bassLine = [110, 110, 110, 130.81, 110, 110, 98, 82.41];
+  bgPulse(bassLine[0], ctx.currentTime + 0.03);
+  bgState.int = setInterval(function(){
+    if(!bgState) return;
+    bgState.beat = (bgState.beat + 1) % bassLine.length;
+    bgPulse(bassLine[bgState.beat], bgState.ctx.currentTime + 0.02);
+  }, 500);
+}
+function stopBg(){
+  if(!bgState) return;
+  var st = bgState; bgState = null;
+  clearInterval(st.int);
+  var t = st.ctx.currentTime;
+  try{
+    st.master.gain.cancelScheduledValues(t);
+    st.master.gain.setValueAtTime(Math.max(st.master.gain.value, 0.0001), t);
+    st.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  }catch(e){}
+  setTimeout(function(){
+    st.oscs.forEach(function(o){ try{ o.stop(); }catch(e){} });
+    try{ st.master.disconnect(); }catch(e){}
+  }, 380);
+}
+function playTimeUp(){ if(!soundOn) return; tone(880,0,0.14,"square",0.1); tone(880,0.2,0.14,"square",0.1); tone(880,0.4,0.3,"square",0.1); }
+
+/* ---------- Stato del gioco ---------- */
+var idx = 0, answers = {}, startedAt = null, finishedAt = null, timerCtl = null;
+var $ = function(id){ return document.getElementById(id); };
+
+function showScreen(name){
+  ["intro","question","result"].forEach(function(s){
+    $("screen-" + s).classList.toggle("hidden", s !== name);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function fmtTime(s){ var m = Math.floor(s/60), sec = Math.ceil(s - m*60); if(sec===60){ m++; sec = 0; } return m + ":" + (sec<10?"0":"") + sec; }
+function fmtDuration(ms){
+  var s = Math.round(ms/1000), m = Math.floor(s/60); s = s % 60;
+  return m + " min " + (s<10?"0":"") + s + " s";
+}
+
+function renderQuestion(){
+  if(timerCtl){ timerCtl.stop(); timerCtl = null; }
+  var q = Q[idx];
+  $("qCat").textContent = catById(q.r).title;
+  $("qCount").textContent = "Domanda " + q.n + " di " + TOTAL;
+  $("qBar").style.width = Math.round((idx / TOTAL) * 100) + "%";
+  $("qFilm").textContent = q.film;
+  $("qText").textContent = q.q;
+  $("qVerdict").className = "verdict-line";
+  $("qVerdict").textContent = "";
+  $("qAnswer").classList.remove("show");
+  $("btnNext").classList.add("hidden");
+  $("btnNext").textContent = (idx === TOTAL - 1) ? "Vedi il risultato 🏁" : "Prossima domanda →";
+  var body = $("qBody");
+  body.innerHTML = "";
+  if(q.type === "mc") renderMC(q, body);
+  else if(q.type === "timed") renderTimed(q, body);
+  else renderOpen(q, body);
+}
+function revealNext(){
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").focus({preventScroll:true});
+}
+function renderMC(q, body){
+  var ul = document.createElement("ul");
+  ul.className = "opts";
+  q.opts.forEach(function(o, i){
+    var li = document.createElement("li");
+    li.className = "pick"; li.setAttribute("role","button"); li.setAttribute("tabindex","0");
+    li.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span>' + esc(o) + '</span>';
+    var pick = function(){
+      if(answers.hasOwnProperty(q.n)) return;
+      answers[q.n] = {type:"mc", pick:i, ok:(i === q.c)};
+      ul.classList.add("answered");
+      Array.prototype.forEach.call(ul.children, function(child, j){
+        child.classList.remove("pick");
+        child.removeAttribute("tabindex");
+        if(j === q.c) child.classList.add("correct");
+        else if(j === i) child.classList.add("wrong");
+      });
+      var ok = (i === q.c);
+      if(ok) playSuccess(); else playFail();
+      var v = $("qVerdict");
+      v.className = "verdict-line show " + (ok ? "ok" : "bad");
+      v.textContent = ok ? "✓ Risposta esatta — +1 punto" : "✗ Risposta errata — era la " + LETTERS[q.c];
+      $("qAnswerLabel").textContent = "Spiegazione";
+      $("qExpl").textContent = q.expl || "";
+      $("qAnswer").classList.add("show");
+      revealNext();
+    };
+    li.addEventListener("click", pick);
+    li.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } });
+    ul.appendChild(li);
+  });
+  body.appendChild(ul);
+  var hint = document.createElement("p");
+  hint.className = "hint";
+  hint.textContent = "Tocca la risposta che scegli: una volta toccata non si può cambiare.";
+  body.appendChild(hint);
+}
+var TIMED_PLACEHOLDERS = {
+  38: "Scrivi qui i 10 film horror, uno per riga…",
+  39: "Scrivi qui i film di Harry Potter in ordine, uno per riga…",
+  40: "Scrivi qui i 3 registi…"
+};
+function renderTimed(q, body){
+  body.innerHTML =
+    '<div class="timerbox"><div class="timer-display">' + fmtTime(q.t) + '</div>' +
+    '<div class="timer-actions"><button class="btn btn-primary t-start">▶ Avvia il timer</button>' +
+    '<button class="btn t-done hidden">✓ Ho finito</button></div>' +
+    '<p class="timer-note">Hai ' + q.t + ' secondi. La casella si sblocca quando avvii il timer e si blocca da sola allo scadere del tempo.</p></div>' +
+    '<label class="field-label" for="timedAnswer">La tua risposta</label>' +
+    '<textarea id="timedAnswer" disabled placeholder="' + esc(TIMED_PLACEHOLDERS[q.n] || "Scrivi qui la tua risposta…") + '"></textarea>';
+  var display = body.querySelector(".timer-display");
+  var btnStart = body.querySelector(".t-start");
+  var btnDone = body.querySelector(".t-done");
+  var note = body.querySelector(".timer-note");
+  var ta = body.querySelector("#timedAnswer");
+  var left = q.t, int = null, running = false, done = false;
+  function finish(expired){
+    if(done) return;
+    done = true; running = false;
+    if(int){ clearInterval(int); int = null; }
+    stopBg();
+    ta.disabled = true;
+    btnStart.disabled = true; btnDone.disabled = true;
+    answers[q.n] = {type:"timed", text: ta.value.trim()};
+    if(expired){ playTimeUp(); note.textContent = "⏰ Tempo scaduto! La risposta è bloccata così com’è."; }
+    else note.textContent = "Risposta registrata. La giudica Nadia alla fine.";
+    var v = $("qVerdict");
+    v.className = "verdict-line show ok";
+    v.textContent = expired ? "⏰ Tempo scaduto — risposta registrata" : "✓ Risposta registrata";
+    revealNext();
+  }
+  timerCtl = { stop: function(){ if(int){ clearInterval(int); int = null; } running = false; stopBg(); } };
+  btnStart.addEventListener("click", function(){
+    if(running || done) return;
+    ac(); startBg();
+    running = true;
+    btnStart.classList.add("hidden");
+    btnDone.classList.remove("hidden");
+    ta.disabled = false;
+    ta.focus();
+    note.textContent = "Via! Scrivi più veloce che puoi…";
+    var last = Date.now();
+    var lastTickSec = Math.ceil(left);
+    playTick(false);
+    int = setInterval(function(){
+      var now = Date.now();
+      left -= (now - last) / 1000; last = now;
+      var curSec = Math.ceil(Math.max(0, left));
+      if(curSec !== lastTickSec){
+        lastTickSec = curSec;
+        if(left > 0) playTick(left <= 5.05);
+      }
+      display.textContent = fmtTime(Math.max(0, left));
+      display.classList.toggle("low", left <= 5.05 && left > 0);
+      if(left <= 0){ left = 0; display.textContent = fmtTime(0); display.classList.add("done"); finish(true); }
+    }, 100);
+  });
+  btnDone.addEventListener("click", function(){ finish(false); });
+}
+function renderOpen(q, body){
+  var html = '<p class="hint">Scrivi i 4 titoli, in qualsiasi ordine. Nadia li confronterà con il tuo profilo Letterboxd.</p><div class="film-inputs">';
+  for(var i = 1; i <= 4; i++){
+    html += '<label><span class="num">' + i + '</span><input type="text" class="film-input" placeholder="Film ' + i + '" autocomplete="off"></label>';
+  }
+  html += '</div><div class="row"><button class="btn btn-primary" id="btnOpenDone">Conferma i 4 film</button>' +
+          '<button class="link-btn" id="btnOpenSkip">Non li ricordo, salta</button></div>' +
+          '<p class="hint hidden" id="openHint" role="status"></p>';
+  body.innerHTML = html;
+  var inputs = Array.prototype.slice.call(body.querySelectorAll(".film-input"));
+  function submit(skip){
+    if(answers.hasOwnProperty(q.n)) return;
+    var films = inputs.map(function(inp){ return inp.value.trim(); });
+    if(!skip && films.some(function(f){ return !f; })){
+      var h = body.querySelector("#openHint");
+      h.textContent = "Scrivi tutti e 4 i titoli, oppure tocca «Non li ricordo, salta».";
+      h.classList.remove("hidden");
+      return;
+    }
+    answers[q.n] = {type:"open", films: films};
+    inputs.forEach(function(inp){ inp.disabled = true; });
+    body.querySelector("#btnOpenDone").disabled = true;
+    body.querySelector("#btnOpenSkip").disabled = true;
+    var v = $("qVerdict");
+    v.className = "verdict-line show ok";
+    v.textContent = "✓ Risposta registrata — era l’ultima!";
+    revealNext();
+  }
+  body.querySelector("#btnOpenDone").addEventListener("click", function(){ submit(false); });
+  body.querySelector("#btnOpenSkip").addEventListener("click", function(){ submit(true); });
+  inputs[0].focus({preventScroll:true});
+}
+
+/* ---------- Risultato e messaggio WhatsApp ---------- */
+function mcScore(){
+  var s = 0;
+  Q.forEach(function(q){ if(q.type === "mc" && answers[q.n] && answers[q.n].ok) s++; });
+  return s;
+}
+function buildMessage(){
+  var s = mcScore();
+  var lines = [];
+  lines.push("🎬 Quiz di laurea — ho finito!");
+  lines.push("");
+  lines.push("Punteggio scelta multipla: " + s + "/" + MC_TOTAL);
+  if(startedAt && finishedAt) lines.push("Tempo impiegato: " + fmtDuration(finishedAt - startedAt));
+  lines.push("");
+  lines.push("Per categoria:");
+  CATS.forEach(function(c){
+    var items = Q.filter(function(q){ return q.r === c.id && q.type === "mc"; });
+    if(!items.length) return;
+    var ok = items.filter(function(q){ return answers[q.n] && answers[q.n].ok; }).length;
+    lines.push("• " + c.title + ": " + ok + "/" + items.length);
+  });
+  var wrong = Q.filter(function(q){ return q.type === "mc" && answers[q.n] && !answers[q.n].ok; });
+  lines.push("");
+  if(wrong.length){
+    lines.push("Sbagliate (" + wrong.length + "):");
+    wrong.forEach(function(q){
+      lines.push("• N. " + q.n + " (" + q.film + ") — ho risposto «" + q.opts[answers[q.n].pick] + "», giusta «" + q.opts[q.c] + "»");
+    });
+  } else {
+    lines.push("Sbagliate: nessuna, percorso netto! 🏆");
+  }
+  lines.push("");
+  lines.push("⏱ Sfide a tempo (da giudicare):");
+  Q.filter(function(q){ return q.type === "timed"; }).forEach(function(q, i){
+    lines.push("");
+    lines.push((i+1) + ". " + q.q);
+    lines.push(answers[q.n] && answers[q.n].text ? answers[q.n].text : "(nessuna risposta)");
+  });
+  var openQ = Q.filter(function(q){ return q.type === "open"; })[0];
+  lines.push("");
+  lines.push("🎞 Domanda aperta — i miei 4 film preferiti di Letterboxd:");
+  var films = (answers[openQ.n] && answers[openQ.n].films) || [];
+  for(var i = 0; i < 4; i++) lines.push((i+1) + ". " + (films[i] ? films[i] : "(vuoto)"));
+  lines.push("");
+  lines.push("— Vittorio");
+  return lines.join("\n");
+}
+function showResult(){
+  finishedAt = Date.now();
+  var s = mcScore();
+  $("scoreNum").textContent = s;
+  var v = $("finalVerdict");
+  if(s > MC_TOTAL / 2){
+    v.className = "final-verdict win";
+    v.textContent = "🏆 Vittorio vince la parte a scelta multipla!";
+  } else {
+    v.className = "final-verdict lose";
+    v.textContent = "Parte a scelta multipla persa: servivano almeno " + (Math.floor(MC_TOTAL/2)+1) + " risposte esatte.";
+  }
+  var body = "";
+  CATS.forEach(function(c){
+    var items = Q.filter(function(q){ return q.r === c.id && q.type === "mc"; });
+    if(!items.length) return;
+    var ok = items.filter(function(q){ return answers[q.n] && answers[q.n].ok; }).length;
+    body += "<tr><td>" + esc(c.title) + "</td><td>" + ok + " / " + items.length + "</td></tr>";
+  });
+  $("catBody").innerHTML = body;
+  $("finalNote").textContent = "Le 3 sfide a tempo e la domanda aperta le giudica Nadia quando riceve il messaggio: il punteggio finale su " + TOTAL + " lo decide lei." +
+    (startedAt ? " Tempo impiegato: " + fmtDuration(finishedAt - startedAt) + "." : "");
+  var recap = "<h3>Le tue risposte da giudicare</h3>";
+  Q.filter(function(q){ return q.type === "timed"; }).forEach(function(q){
+    recap += "<p><strong>" + esc(q.q) + "</strong><br>" + esc(answers[q.n] && answers[q.n].text ? answers[q.n].text : "(nessuna risposta)") + "</p>";
+  });
+  var openQ = Q.filter(function(q){ return q.type === "open"; })[0];
+  var films = (answers[openQ.n] && answers[openQ.n].films) || [];
+  recap += "<p><strong>I tuoi 4 film preferiti di Letterboxd</strong><br>" +
+    films.map(function(f, i){ return (i+1) + ". " + esc(f || "(vuoto)"); }).join("<br>") + "</p>";
+  $("recap").innerHTML = recap;
+  var msg = buildMessage();
+  $("msgPreview").value = msg;
+  $("btnWhatsApp").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  showScreen("result");
+  if(s > MC_TOTAL / 2) playSuccess();
+}
+
+/* ---------- Navigazione ---------- */
+$("btnStart").addEventListener("click", function(){
+  ac();
+  idx = 0; answers = {}; startedAt = Date.now(); finishedAt = null;
+  showScreen("question");
+  renderQuestion();
+});
+$("btnNext").addEventListener("click", function(){
+  if(idx >= TOTAL - 1){ showResult(); return; }
+  idx++;
+  renderQuestion();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("btnRestart").addEventListener("click", function(){
+  if(timerCtl){ timerCtl.stop(); timerCtl = null; }
+  idx = 0; answers = {}; startedAt = null; finishedAt = null;
+  showScreen("intro");
+});
+$("btnSound").addEventListener("click", function(){
+  soundOn = !soundOn;
+  if(!soundOn) stopBg();
+  this.textContent = soundOn ? "🔊 Suoni attivi" : "🔇 Suoni disattivati";
+  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if(soundOn){ ac(); playSuccess(); }
+});
+$("btnCopy").addEventListener("click", function(){
+  var fb = $("copyFeedback");
+  var done = function(ok){
+    fb.textContent = ok ? "✓ Messaggio copiato: incollalo dove vuoi." : "Copia non riuscita: tocca «Vedi il messaggio» e copialo a mano.";
+    fb.classList.remove("hidden");
+    if(!ok){ $("msgPreview").classList.remove("hidden"); $("btnToggleMsg").setAttribute("aria-expanded","true"); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText($("msgPreview").value).then(function(){ done(true); }, function(){ done(false); });
+  } else done(false);
+});
+$("btnToggleMsg").addEventListener("click", function(){
+  var ta = $("msgPreview");
+  var show = ta.classList.contains("hidden");
+  ta.classList.toggle("hidden", !show);
+  this.setAttribute("aria-expanded", show ? "true" : "false");
+  this.textContent = show ? "Nascondi il messaggio" : "Vedi il messaggio";
+});
+</script>
+</body>
+</html>
